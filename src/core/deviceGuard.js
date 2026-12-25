@@ -77,13 +77,24 @@ export function scalePixelCanvas(canvas, logicalWidth, logicalHeight) {
 }
 
 /**
- * Unlocks Web AudioContext on the very first user gesture.
+ * Unlocks Web AudioContext, primes audio assets, and starts BGM
+ * on the first real user-activation gesture (click / pointerup / touchend / keydown).
+ * Keeps listeners attached until AudioContext actually reaches 'running'.
  */
 export function bindAudioUnlock(audioEngine) {
-  const events = ['pointerdown', 'touchend', 'keydown'];
+  const events = ['click', 'pointerup', 'touchend', 'keydown'];
   const unlock = () => {
     audioEngine.unlock();
-    events.forEach((evt) => window.removeEventListener(evt, unlock, true));
+    if (typeof audioEngine.primeAudioAssets === 'function') {
+      audioEngine.primeAudioAssets();
+    }
+    if (!audioEngine.isMuted() && !audioEngine.bgmRunning) {
+      audioEngine.startBgm();
+    }
+    const ctx = audioEngine.getContext?.();
+    if (ctx && ctx.state === 'running') {
+      events.forEach((evt) => window.removeEventListener(evt, unlock, true));
+    }
   };
   events.forEach((evt) => window.addEventListener(evt, unlock, { capture: true, passive: true }));
 }

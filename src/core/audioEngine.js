@@ -80,7 +80,7 @@ const BGM_MEDLEY = [
 function getAudioCfg() {
   return {
     bgmPath: './assets/audio/christmas-8bit-bgm.mp3',
-    bgmVolume: 0.38,
+    bgmVolume: 0.48,
     bgmDuckedVolume: 0.10,
     voiceNotePath: './assets/audio/voice-note.mp3',
     voiceVolume: 1.0,
@@ -108,6 +108,8 @@ class AudioEngine {
     this.bgmBuffer = null;
     this.bgmLoadPromise = null;
     this.bgmSourceNode = null;
+    this.bgmFallbackEl = null;
+    this.bgmUsingFallbackEl = false;
     this.bgmTimer = null;
     this.bgmStep = 0;
 
@@ -126,11 +128,8 @@ class AudioEngine {
     this.voiceDucked = false;
     this.voiceFallbackPrimed = false;
 
-    try {
-      this.muted = localStorage.getItem(STORAGE_KEY) === '1';
-    } catch {
-      this.muted = false;
-    }
+    // Always start unmuted on a fresh visit so recipients never land on silence
+    this.muted = false;
   }
 
   /**
@@ -164,10 +163,26 @@ class AudioEngine {
       this.sfxGain = this.ctx.createGain();
       this.sfxGain.gain.value = 0.42;
       this.sfxGain.connect(this.masterGain);
+
+      this.ctx.addEventListener('statechange', () => {
+        if (this.ctx.state === 'running' && this.bgmRunning && !this.muted) {
+          if (this.bgmBuffer && this.bgmMode !== 'custom') {
+            this._stopProceduralBgm();
+            this._stopBgmFallbackEl();
+            this._startCustomBgm(this.bgmBuffer);
+          }
+        }
+      });
     }
 
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      this.ctx.resume().then(() => {
+        if (this.bgmRunning && !this.muted && this.bgmBuffer && this.bgmMode !== 'custom') {
+          this._stopProceduralBgm();
+          this._stopBgmFallbackEl();
+          this._startCustomBgm(this.bgmBuffer);
+        }
+      }).catch(() => {});
     }
 
     // Play a 1-sample silent buffer to firmly unlock iOS Safari WebKit audio hardware
@@ -223,6 +238,19 @@ class AudioEngine {
       } catch {
         // ignore
       }
+    }
+
+    // Prime an <audio loop playsinline> fallback for BGM in restricted mobile WebViews (Messenger/Zalo)
+    if (!this.bgmFallbackEl && cfg.bgmPath) {
+      const bel = document.createElement('audio');
+      bel.src = cfg.bgmPath;
+      bel.loop = true;
+      bel.preload = 'auto';
+      bel.setAttribute('playsinline', '');
+      bel.setAttribute('webkit-playsinline', '');
+      bel.playsInline = true;
+      bel.volume = Math.max(0, Math.min(1, cfg.bgmVolume));
+      this.bgmFallbackEl = bel;
     }
 
     // Pre-fetch & decode voice-note.mp3 into AudioBuffer
@@ -318,6 +346,12 @@ class AudioEngine {
     if (this.voiceFallbackEl) {
       this.voiceFallbackEl.muted = this.muted;
     }
+    if (this.bgmFallbackEl) {
+      this.bgmFallbackEl.muted = this.muted;
+      if (!this.muted && this.bgmRunning && this.bgmUsingFallbackEl) {
+        this.bgmFallbackEl.play().catch(() => {});
+      }
+    }
     eventBus.emit('audio:toggle', { muted: this.muted });
   }
 
@@ -326,11 +360,16 @@ class AudioEngine {
    */
   _duckBgm(active) {
     this.voiceDucked = Boolean(active);
-    if (!this.bgmGain || !this.ctx) return;
     const cfg = getAudioCfg();
-    const now = this.ctx.currentTime;
     const target = active ? cfg.bgmDuckedVolume : cfg.bgmVolume;
     const rampSec = active ? 0.6 : 1.0;
+
+    if (this.bgmFallbackEl) {
+      this.bgmFallbackEl.volume = Math.max(0, Math.min(1, target));
+    }
+
+    if (!this.bgmGain || !this.ctx) return;
+    const now = this.ctx.currentTime;
 
     try {
       this.bgmGain.gain.cancelScheduledValues(now);
@@ -350,15 +389,41 @@ class AudioEngine {
     if (!this.ctx) return;
     this.bgmRunning = true;
 
-    // Immediately start procedural medley if custom file hasn't loaded yet,
-    // and upgrade seamlessly if a valid custom MP3 finishes decoding.
+    // Immediately start custom MP3 if already decoded; otherwise begin procedural medley
+    // and seamlessly upgrade to the custom MP3 the instant it finishes decoding.
+    if (this.bgmBuffer && this.ctx.state === 'running') {
+      this._startCustomBgm(this.bgmBuffer);
+      return;
+    }
+
+    // If AudioContext is still suspended (strict in-app WebViews), try <audio loop> fallback
+    if (this.ctx.state !== 'running' && this.bgmFallbackEl && !this.muted) {
+      this.bgmFallbackEl.muted = false;
+      this.bgmFallbackEl.volume = Math.max(0, Math.min(1, this.voiceDucked ? getAudioCfg().bgmDuckedVolume : getAudioCfg().bgmVolume));
+      this.bgmFallbackEl.play().then(() => {
+        this.bgmUsingFallbackEl = true;
+      }).catch(() => {});
+    }
+
     this._startProceduralBgm();
     this._ensureCustomBgmLoaded().then((buf) => {
-      if (buf && this.bgmRunning && this.bgmMode === 'procedural') {
+      if (buf && this.bgmRunning && this.bgmMode !== 'custom' && this.ctx.state === 'running') {
         this._stopProceduralBgm();
+        this._stopBgmFallbackEl();
         this._startCustomBgm(buf);
       }
     });
+  }
+
+  _stopBgmFallbackEl() {
+    if (this.bgmFallbackEl && this.bgmUsingFallbackEl) {
+      try {
+        this.bgmFallbackEl.pause();
+      } catch {
+        // ignore
+      }
+    }
+    this.bgmUsingFallbackEl = false;
   }
 
   _startCustomBgm(buffer) {
@@ -403,6 +468,7 @@ class AudioEngine {
     this.bgmMode = null;
     this._stopProceduralBgm();
     this._stopCustomBgm();
+    this._stopBgmFallbackEl();
   }
 
   _scheduleNextBgmNote() {
@@ -414,7 +480,7 @@ class AudioEngine {
     const leadFreq = NOTE[leadName] || 0;
     const bassFreq = NOTE[bassName] || 0;
 
-    if (!this.muted && this.ctx.state === 'running') {
+    if (!this.muted && this.ctx.state !== 'closed' && !this.bgmUsingFallbackEl) {
       if (leadFreq > 0) {
         this._playMedleyLead(leadFreq, durationSec * 0.94, style);
       }
@@ -433,23 +499,27 @@ class AudioEngine {
     const overtone = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     const overGain = this.ctx.createGain();
+    const holdEnd = now + Math.max(0.05, durationSec * 0.72);
+    const end = now + Math.max(0.12, durationSec);
 
     if (style === 'lead') {
       osc.type = 'square';
       overtone.type = 'triangle';
       overtone.frequency.setValueAtTime(freq, now);
-      overGain.gain.value = 0.25;
+      overGain.gain.value = 0.35;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.1, durationSec));
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.012);
+      gain.gain.linearRampToValueAtTime(0.18, holdEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
     } else {
       osc.type = 'triangle';
       overtone.type = 'sine';
       overtone.frequency.setValueAtTime(freq * 2, now);
-      overGain.gain.value = 0.22;
+      overGain.gain.value = 0.28;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.12, durationSec));
+      gain.gain.linearRampToValueAtTime(0.32, now + 0.012);
+      gain.gain.linearRampToValueAtTime(0.2, holdEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
     }
 
     osc.frequency.setValueAtTime(freq, now);
@@ -460,25 +530,27 @@ class AudioEngine {
 
     osc.start(now);
     overtone.start(now);
-    osc.stop(now + durationSec + 0.05);
-    overtone.stop(now + durationSec + 0.05);
+    osc.stop(end + 0.04);
+    overtone.stop(end + 0.04);
   }
 
   _playMedleyBass(freq, durationSec) {
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
+    const end = now + Math.max(0.14, durationSec);
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.14, durationSec));
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.018);
+    gain.gain.linearRampToValueAtTime(0.12, now + Math.max(0.05, durationSec * 0.72));
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
     osc.connect(gain);
     gain.connect(this.bgmGain);
     osc.start(now);
-    osc.stop(now + durationSec + 0.05);
+    osc.stop(end + 0.04);
   }
 
   // ==================== VOICE NOTE API ====================
@@ -697,7 +769,7 @@ class AudioEngine {
   // ==================== 8-BIT SFX BUS ====================
 
   _canPlaySfx() {
-    return Boolean(this.ctx && this.sfxGain && !this.muted && this.ctx.state === 'running');
+    return Boolean(this.ctx && this.sfxGain && !this.muted && this.ctx.state !== 'closed');
   }
 
   _tone(freq, startOffset, duration, type = 'square', peakGain = 0.14, slideToFreq = null) {

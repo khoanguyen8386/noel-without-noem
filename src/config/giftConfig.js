@@ -21,7 +21,7 @@ export const giftConfig = {
   // Cấu hình âm thanh 3 kênh (BGM 8-bit, Giọng nói cá nhân & SFX)
   audio: {
     bgmPath: './assets/audio/christmas-8bit-bgm.mp3',
-    bgmVolume: 0.38,
+    bgmVolume: 0.48,
     bgmDuckedVolume: 0.10,
     voiceNotePath: './assets/audio/voice-note.mp3',
     voiceVolume: 1.0,
