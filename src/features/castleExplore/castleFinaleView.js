@@ -198,26 +198,35 @@ async function renderPromiseTicketCanvas() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 32px "Pixelify Sans", "Mali", sans-serif';
-  ctx.fillText(`🌊 ${finale.destinationTag} 🌸`, W / 2, 118);
+  ctx.fillText(finale.badge || '🌸 Hẹn Ước Mùa Xuân 🌸', W / 2, 118);
 
   // Left body copy
   ctx.textAlign = 'left';
   ctx.fillStyle = '#B51E2B';
-  ctx.font = '700 36px "Mali", "Pixelify Sans", sans-serif';
-  ctx.fillText(finale.title, 86, 206);
+  ctx.font = '700 34px "Mali", "Pixelify Sans", sans-serif';
+  let y = 212;
+  const maxW = 630;
+  wrapText(ctx, finale.message || 'Dề Nha Trang chụp thêm ảnh Tết em nhé, iu emm ❤️', maxW).forEach((line) => {
+    ctx.fillText(line, 86, y);
+    y += 46;
+  });
 
   ctx.fillStyle = '#3D182C';
-  ctx.font = '600 23px "Mali", sans-serif';
-  let y = 258;
-  const maxW = 630;
-  finale.paragraphs.forEach((p) => {
-    wrapText(ctx, p, maxW).forEach((line) => {
-      if (y < H - 145) {
-        ctx.fillText(line, 86, y);
-        y += 32;
-      }
-    });
-    y += 12;
+  ctx.font = '600 25px "Mali", sans-serif';
+  y += 18;
+  wrapText(ctx, finale.subText || '', maxW).forEach((line) => {
+    ctx.fillText(line, 86, y);
+    y += 38;
+  });
+
+  ctx.fillStyle = '#D62828';
+  ctx.font = '700 23px "Mali", sans-serif';
+  y += 26;
+  wrapText(ctx, `✓ ${finale.acceptedToast || ''}`, maxW).forEach((line) => {
+    if (y < H - 135) {
+      ctx.fillText(line, 86, y);
+      y += 34;
+    }
   });
 
   // Footer metadata
@@ -264,9 +273,32 @@ async function renderPromiseTicketCanvas() {
 export function createCastleFinaleView({ modalRoot, onBackToGallery, onGoLuckyDraw }) {
   let root = null;
   let sceneAnimator = null;
+  let accepted = false;
+  const redHeartUrl = getHeartSprite('#FF2E63', 2).toDataURL();
+  const pinkHeartUrl = getHeartSprite('#FF8FA3', 2).toDataURL();
+
+  function spawnCelebrationHearts(hostEl) {
+    if (!hostEl) return;
+    for (let i = 0; i < 8; i++) {
+      const img = document.createElement('img');
+      img.src = i % 2 === 0 ? redHeartUrl : pinkHeartUrl;
+      img.alt = '';
+      img.className = 'pixel-art anim-note-float';
+      img.style.position = 'absolute';
+      img.style.width = '16px';
+      img.style.height = '14px';
+      img.style.left = `${12 + Math.random() * 76}%`;
+      img.style.bottom = '16px';
+      img.style.setProperty('--drift-x', `${Math.round((Math.random() - 0.5) * 42)}px`);
+      img.style.animationDelay = `${i * 0.06}s`;
+      hostEl.appendChild(img);
+      setTimeout(() => img.remove(), 1450);
+    }
+  }
 
   return {
     mount(container) {
+      accepted = false;
       const finale = giftConfig.castleExplore.finale;
       const fireworks = [
         { x: 64, y: 26, color: '#FFF2A6', phase: 0 },
@@ -286,26 +318,32 @@ export function createCastleFinaleView({ modalRoot, onBackToGallery, onGoLuckyDr
       root.className = 'castle-finale-card anim-stage-in';
       root.innerHTML = `
         <span class="pixel-badge">${finale.badge}</span>
-        <h2 class="pixel-heading castle-finale-title">${finale.title}</h2>
-        <div class="castle-destination-pill">${finale.destinationTag}</div>
+        <h2 class="pixel-heading castle-finale-title">${finale.message}</h2>
 
         <div class="castle-tet-scene-wrap">
           <canvas width="${SCENE_W}" height="${SCENE_H}" class="pixel-art castle-tet-scene" data-tet-canvas></canvas>
         </div>
 
         <div class="castle-promise-scroll">
-          ${finale.paragraphs.map((p) => `<p>${p}</p>`).join('')}
-          <div class="castle-stamp-badge anim-stamp-pop">${finale.stampText}</div>
+          <p class="castle-promise-subtext">${finale.subText}</p>
+          <div class="castle-accepted-toast is-hidden" data-accepted-toast role="status" aria-live="polite">
+            <span class="castle-accepted-hearts" data-accepted-hearts aria-hidden="true"></span>
+            <p class="castle-accepted-text">${finale.acceptedToast}</p>
+            <div class="castle-stamp-badge anim-stamp-pop">${finale.stampText || 'ĐÃ CHỐT KÈO NHA TRANG ✓'}</div>
+          </div>
         </div>
 
         <div class="castle-finale-actions">
-          <button type="button" class="pixel-btn pixel-btn--primary" data-save-ticket>
+          <button type="button" class="pixel-btn pixel-btn--primary anim-pixel-pulse" data-accept-promise>
+            ${finale.acceptButtonText}
+          </button>
+          <button type="button" class="pixel-btn pixel-btn--gold" data-save-ticket>
             💾 Lưu Vé Hẹn Tết Nha Trang (PNG)
           </button>
           <button type="button" class="pixel-btn pixel-btn--cream" data-back-hall>
             🖼️ Xem lại hành lang ảnh
           </button>
-          <button type="button" class="pixel-btn pixel-btn--gold" data-go-lucky>
+          <button type="button" class="pixel-btn pixel-btn--pink" data-go-lucky>
             🎁 Qua Bốc thăm quà Noel
           </button>
         </div>
@@ -318,7 +356,33 @@ export function createCastleFinaleView({ modalRoot, onBackToGallery, onGoLuckyDr
       });
       sceneAnimator.start();
 
-      root.querySelector('[data-save-ticket]').addEventListener('click', async () => {
+      const acceptBtn = root.querySelector('[data-accept-promise]');
+      const toastEl = root.querySelector('[data-accepted-toast]');
+      const heartsEl = root.querySelector('[data-accepted-hearts]');
+      const saveBtn = root.querySelector('[data-save-ticket]');
+
+      acceptBtn.addEventListener('click', () => {
+        audioEngine.unlock();
+        audioEngine.playFanfare();
+        eventBus.emit('snow:burst', { count: 85 });
+        eventBus.emit('mascot:react', {
+          mood: 'celebrate',
+          text: finale.acceptedToast,
+          durationMs: 5500,
+        });
+
+        if (!accepted) {
+          accepted = true;
+          toastEl.classList.remove('is-hidden');
+          toastEl.classList.add('anim-stage-in');
+          acceptBtn.classList.remove('anim-pixel-pulse');
+          acceptBtn.textContent = '💖 Đã đồng ý chốt kèo!';
+          saveBtn.classList.add('anim-pixel-pulse');
+        }
+        spawnCelebrationHearts(heartsEl);
+      });
+
+      saveBtn.addEventListener('click', async () => {
         audioEngine.playClick();
         const ticketCanvas = await renderPromiseTicketCanvas();
         exportCanvasPng(

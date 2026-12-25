@@ -1379,17 +1379,57 @@
   background: #2B1120;
 }
 
-.castle-photo-fallback {
-  width: 100%;
-  height: 100%;
+.castle-polaroid-fallback {
+  width: min(290px, 92%);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 -3px 0 0 var(--cream-border),
+    4px 6px 0 0 rgba(0, 0, 0, 0.35);
+  padding: 10px 10px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  padding: 16px;
-  background: var(--cream-warm);
+}
+
+.castle-polaroid-screen {
+  width: 100%;
+  border: 3px solid var(--ink);
+  background: #FFE4EF;
+  overflow: hidden;
+}
+
+.castle-polaroid-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.castle-polaroid-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
   text-align: center;
+}
+
+.castle-polaroid-title {
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--berry-dark);
+}
+
+.castle-polaroid-file {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  background: var(--bg-pink-soft);
+  border: 2px solid var(--ink);
+  padding: 3px 8px;
+  word-break: break-all;
 }
 
 .castle-caption-box {
@@ -1538,21 +1578,64 @@
   background: var(--cream);
   border: 3px dashed var(--gold-dark);
   padding: 18px 18px 20px;
-  text-align: left;
+  text-align: center;
   font-family: var(--font-body);
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.65;
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  align-items: flex-start;
+  gap: 14px;
+  align-items: center;
+}
+
+.castle-promise-subtext {
+  max-width: 580px;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.castle-accepted-toast {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  background: var(--bg-pink-soft);
+  border: 3px solid var(--berry);
+  box-shadow:
+    0 0 0 2px #FFFFFF,
+    3px 5px 0 0 rgba(181, 30, 43, 0.24);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.castle-accepted-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.castle-accepted-text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--berry-dark);
+  line-height: 1.45;
 }
 
 .castle-stamp-badge {
-  align-self: flex-end;
-  margin-top: 4px;
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
   padding: 7px 14px;
   background: rgba(230, 57, 70, 0.1);
   border: 3px solid #D62828;

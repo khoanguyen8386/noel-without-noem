@@ -12,7 +12,7 @@
 import { giftConfig } from '../../config/giftConfig.js';
 import { audioEngine } from '../../core/audioEngine.js';
 import { PixelAnimator } from '../../graphics/pixelAnimator.js';
-import { createChristmasIconCanvas } from '../../graphics/pixelSprites.js';
+import { getHeartSprite, getOutlinedHeartSprite, getSnowflakeSprite } from '../../graphics/pixelSprites.js';
 import { createCastleFinaleView } from './castleFinaleView.js';
 
 export function createCastleGalleryUI(modalRoot) {
@@ -85,9 +85,14 @@ export function createCastleGalleryUI(modalRoot) {
         <div class="castle-frame-stage" data-swipe-zone>
           <div class="castle-photo-mat">
             <img class="castle-photo-img" data-photo-img alt="Ảnh kỷ niệm">
-            <div class="castle-photo-fallback is-hidden" data-photo-fallback>
-              <div data-fallback-icon></div>
-              <p class="pixel-subtitle">Chưa tìm thấy ảnh này — hãy thêm file vào <code>assets/images/castle/</code> nha!</p>
+            <div class="castle-polaroid-fallback is-hidden" data-photo-fallback role="img" aria-label="Khung ảnh Polaroid pixel chờ tải ảnh">
+              <div class="castle-polaroid-screen">
+                <canvas class="pixel-art castle-polaroid-canvas" width="128" height="86" data-polaroid-canvas></canvas>
+              </div>
+              <div class="castle-polaroid-meta">
+                <span class="castle-polaroid-title">Kỷ niệm đang chờ cập nhật 💖</span>
+                <code class="castle-polaroid-file" data-polaroid-file></code>
+              </div>
             </div>
           </div>
         </div>
@@ -130,8 +135,39 @@ export function createCastleGalleryUI(modalRoot) {
 
     const imgEl = root.querySelector('[data-photo-img]');
     const fallbackEl = root.querySelector('[data-photo-fallback]');
-    const fallbackIcon = root.querySelector('[data-fallback-icon]');
-    fallbackIcon.appendChild(createChristmasIconCanvas('snowGlobe', 4));
+    const polaroidCanvas = root.querySelector('[data-polaroid-canvas]');
+    const polaroidFileEl = root.querySelector('[data-polaroid-file]');
+
+    // Render charming 16-bit pixel Polaroid art (snowflakes & hearts on pastel winter sky)
+    function drawPolaroidArt(canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const W = canvas.width;
+      const H = canvas.height;
+      // Pastel pink-blue winter sky bands
+      ctx.fillStyle = '#FFE4EF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#FAD2E1';
+      ctx.fillRect(0, 0, W, 38);
+      ctx.fillStyle = '#E8F6FF';
+      ctx.fillRect(0, 62, W, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 68, W, 18);
+
+      // Symmetrical pixel snowflakes
+      ctx.drawImage(getSnowflakeSprite('largeA', '#FFFFFF', 2), 10, 8);
+      ctx.drawImage(getSnowflakeSprite('largeB', '#FFFFFF', 2), 96, 12);
+      ctx.drawImage(getSnowflakeSprite('mediumA', '#FFE8F2', 2), 42, 42);
+      ctx.drawImage(getSnowflakeSprite('mediumB', '#B8ECFF', 2), 82, 44);
+      ctx.drawImage(getSnowflakeSprite('smallCross', '#FFFFFF', 2), 62, 10);
+
+      // Center outlined pixel heart + floating pink mini hearts
+      ctx.drawImage(getOutlinedHeartSprite(5), Math.round((W - 35) / 2), 20);
+      ctx.drawImage(getHeartSprite('#FF6B7B', 2), 28, 28);
+      ctx.drawImage(getHeartSprite('#FF6B7B', 2), 86, 28);
+      ctx.drawImage(getHeartSprite('#FFC2D9', 2), 57, 60);
+    }
+    drawPolaroidArt(polaroidCanvas);
 
     const counterBadge = root.querySelector('[data-counter-badge]');
     const dateEl = root.querySelector('[data-photo-date]');
@@ -173,6 +209,10 @@ export function createCastleGalleryUI(modalRoot) {
       imgEl.alt = photo.title || `Kỷ niệm #${currentIndex + 1}`;
       imgEl.onerror = () => {
         imgEl.classList.add('is-hidden');
+        const cleanHint = (photo.src || '').replace(/^\.\//, '');
+        if (polaroidFileEl) {
+          polaroidFileEl.textContent = `📷 ${cleanHint || 'assets/images/castle/memory.jpg'}`;
+        }
         fallbackEl.classList.remove('is-hidden');
       };
       imgEl.src = photo.src;
