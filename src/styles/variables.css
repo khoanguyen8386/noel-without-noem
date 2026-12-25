@@ -1,0 +1,92 @@
+/* ============================================================
+   DESIGN TOKENS — 16-BIT PASTEL CHRISTMAS PIXEL SYSTEM
+   ============================================================ */
+
+:root {
+  /* Palette: Pastel Pink Polka Sky & Cream Paper */
+  --bg-pink: #FAD2E1;
+  --bg-pink-deep: #F8BBD0;
+  --bg-pink-soft: #FFE8F0;
+  --snow-pink: #FFE4EF;
+  --snow-pink-mid: #FFC2D9;
+  --snow-white: #FFFFFF;
+
+  /* Cream & Card Surfaces */
+  --cream: #FFFDF7;
+  --cream-warm: #FFF5E4;
+  --cream-border: #F2DFC4;
+
+  /* Accents */
+  --berry: #E63946;
+  --berry-dark: #B51E2B;
+  --berry-light: #FF6B7B;
+  --rose-red: #FF2E63;
+  --gold: #F4D35E;
+  --gold-dark: #C69C24;
+  --mint: #C8F7DC;
+  --mint-dark: #3B9B6C;
+
+  /* Frost Wind Tokens */
+  --frost-white: #F2FBFF;
+  --frost-cyan: #B8ECFF;
+  --frost-blue: #48CAE4;
+  --frost-dark: #1B4263;
+
+  /* Pixel Ink & Outlines */
+  --ink: #3D182C;
+  --ink-soft: #6B3B54;
+  --ink-black: #220E18;
+
+  /* Typography — Vietnamese-safe Google Fonts */
+  --font-pixel: 'Pixelify Sans', 'VT323', 'Mali', monospace;
+  --font-counter: 'VT323', 'Pixelify Sans', monospace;
+  --font-body: 'Mali', 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Safe-Area & Viewport */
+  --app-dvh: 100dvh;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* Stepped 16-bit Pixel Borders (zero blurry shadows!) */
+  --px: 3px;
+  --pixel-border-ink:
+    0 -3px 0 0 var(--ink),
+    0 3px 0 0 var(--ink),
+    -3px 0 0 0 var(--ink),
+    3px 0 0 0 var(--ink),
+    4px 6px 0 0 rgba(61, 24, 44, 0.22);
+
+  --pixel-border-ink-sm:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink),
+    2px 4px 0 0 rgba(61, 24, 44, 0.22);
+
+  --pixel-border-gold:
+    0 -3px 0 0 var(--gold-dark),
+    0 3px 0 0 var(--gold-dark),
+    -3px 0 0 0 var(--gold-dark),
+    3px 0 0 0 var(--gold-dark),
+    0 -6px 0 0 var(--ink),
+    0 6px 0 0 var(--ink),
+    -6px 0 0 0 var(--ink),
+    6px 0 0 0 var(--ink),
+    5px 8px 0 0 rgba(61, 24, 44, 0.25);
+
+  /* Layout Spacing */
+  --hud-height: 58px;
+  --stage-max-width: 960px;
+
+  /* Z-Index Layers */
+  --z-castle: 1;
+  --z-stage: 10;
+  --z-snow: 15;
+  --z-wind: 25;
+  --z-hud: 35;
+  --z-mascot: 40;
+  --z-modal: 60;
+  --z-flash: 80;
+}

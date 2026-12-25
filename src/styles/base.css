@@ -1,0 +1,184 @@
+/* ============================================================
+   BASE RESET, PINK POLKA-DOT BACKGROUND & PIXELATED RULES
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--bg-pink);
+  /* Crisp staggered pixel-circle white polka-dot pattern on pastel pink sky */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23FAD2E1'/%3E%3Cpath d='M3 1h2v1h1v2H5v1H3V4H2V2h1z' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3Cpath d='M11 9h2v1h1v2h-1v1h-2v-1h-1v-2h1z' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  background-repeat: repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Strict crisp pixel rendering across all browsers */
+canvas,
+.pixel-art,
+.pixel-sprite,
+img.pixel-art {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: var(--app-dvh, 100dvh);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--sat);
+  padding-bottom: var(--sab);
+  overflow-x: clip;
+}
+
+/* Background Layers */
+.layer-castle {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: auto;
+  max-height: 58dvh;
+  z-index: var(--z-castle);
+  pointer-events: none;
+  object-fit: cover;
+  object-position: bottom center;
+  opacity: 0.96;
+}
+
+.layer-snow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: var(--z-snow);
+  pointer-events: none;
+}
+
+.layer-wind {
+  position: fixed;
+  top: calc(var(--sat) + var(--hud-height) + 2px);
+  left: 0;
+  right: 0;
+  height: 92px;
+  z-index: var(--z-wind);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  overflow: visible;
+}
+
+/* Main Stage Root */
+.stage-root {
+  position: relative;
+  z-index: var(--z-stage);
+  width: 100%;
+  max-width: var(--stage-max-width);
+  margin: 0 auto;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--hud-height) + 64px) 16px calc(156px + var(--sab));
+  outline: none;
+}
+
+/* Flash Overlay (Photobooth 250ms warm-white flash) */
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: #FFFDF7;
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--z-flash);
+}
+
+.flash-overlay.is-flashing {
+  opacity: 0.95;
+}
+
+/* Utilities */
+.is-hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Crisp Pixel Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-pink-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--berry-light);
+  border: 2px solid var(--ink);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--berry);
+}

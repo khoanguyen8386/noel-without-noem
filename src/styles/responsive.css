@@ -1,0 +1,219 @@
+/* ============================================================
+   RESPONSIVE BREAKPOINTS: MOBILE / IPAD & TABLET / DESKTOP
+   ============================================================ */
+
+/* ---------- Mobile (360–480px) ---------- */
+@media (max-width: 480px) {
+  :root {
+    --hud-height: 54px;
+  }
+
+  .top-hud {
+    gap: 5px;
+    padding: calc(var(--sat) + 6px) 8px 6px;
+  }
+
+  .hud-brand {
+    display: none;
+  }
+
+  .pixel-tabs {
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .pixel-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 4px;
+    font-size: 0.72rem;
+    gap: 3px;
+    min-height: 38px;
+  }
+
+  .tab-label {
+    font-size: 0.68rem;
+  }
+
+  .castle-portal-root {
+    left: 10px;
+    transform: none;
+    bottom: calc(var(--sab) + 10px);
+  }
+
+  .castle-portal-btn {
+    font-size: 0.78rem;
+    padding: 7px 11px;
+    min-height: 40px;
+    gap: 5px;
+  }
+
+  .castle-hall-card,
+  .castle-finale-card {
+    padding: 16px 12px 18px;
+  }
+
+  .castle-sconce {
+    display: none;
+  }
+
+  .castle-nav-row {
+    justify-content: center;
+  }
+
+  .castle-nav-btn {
+    min-width: 82px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+
+  .stage-root {
+    padding: calc(var(--hud-height) + 58px) 10px calc(158px + var(--sab));
+  }
+
+  .pixel-card {
+    padding: 16px 14px;
+  }
+
+  .letter-card {
+    padding: 18px 14px;
+  }
+
+  .letter-title {
+    font-size: 1.12rem;
+  }
+
+  .letter-body {
+    font-size: 0.93rem;
+    line-height: 1.62;
+  }
+
+  .pixel-btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+
+  .layer-wind {
+    top: calc(var(--sat) + 54px);
+    height: 140px;
+    padding: 0 10px;
+  }
+
+  .wind-banner {
+    max-width: calc(100vw - 20px);
+    padding: 8px 12px;
+  }
+
+  .wind-banner--frost {
+    font-size: 1.05rem;
+  }
+
+  .wind-banner--warm {
+    font-size: 0.98rem;
+  }
+
+  /* Compact 64px Cún Mascot */
+  .mascot-root {
+    right: calc(var(--sar) + 8px);
+    bottom: calc(var(--sab) + 8px);
+  }
+
+  .mascot-sprite-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .mascot-bubble-wrap {
+    max-width: min(230px, calc(100vw - 24px));
+  }
+
+  .mascot-bubble {
+    font-size: 0.78rem;
+    padding: 8px 10px;
+  }
+
+  .mascot-quick-panel {
+    width: min(228px, calc(100vw - 24px));
+  }
+
+  /* Lucky Draw 3 boxes still clean on narrow screen */
+  .lucky-boxes-grid {
+    gap: 8px;
+  }
+
+  .lucky-box-card {
+    padding: 10px 6px;
+  }
+
+  .lucky-box-card canvas {
+    width: 54px;
+    height: 54px;
+  }
+
+  .lucky-box-label {
+    font-size: 0.76rem;
+  }
+
+  .layer-castle {
+    max-height: 42dvh;
+  }
+}
+
+/* ---------- iPad / Tablet (481–1024px) ---------- */
+@media (min-width: 481px) and (max-width: 1024px) {
+  .stage-root {
+    max-width: 760px;
+    padding: calc(var(--hud-height) + 64px) 20px calc(168px + var(--sab));
+  }
+
+  .mascot-sprite-btn {
+    width: 84px;
+    height: 84px;
+  }
+
+  .photobooth-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+
+  .layer-castle {
+    max-height: 52dvh;
+  }
+}
+
+/* Tablet Portrait: stack Photobooth comfortably */
+@media (min-width: 481px) and (max-width: 720px) and (orientation: portrait) {
+  .photobooth-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Desktop (1025px+) ---------- */
+@media (min-width: 1025px) {
+  .stage-root {
+    max-width: 960px;
+    padding: calc(var(--hud-height) + 22px) 24px calc(110px + var(--sab));
+  }
+
+  .photobooth-layout {
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 20px;
+  }
+
+  .mascot-sprite-btn {
+    width: 96px;
+    height: 96px;
+    transition: transform 0.12s steps(2);
+  }
+
+  .mascot-sprite-btn:hover {
+    transform: translateY(-4px);
+  }
+
+  .layer-castle {
+    max-height: 60dvh;
+  }
+}

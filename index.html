@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FAD2E1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Món quà Giáng Sinh 16-bit ngọt ngào dành riêng cho Min Chou">
+  <title>Giáng Sinh Ngọt Ngào Cho Min Chou 🎄💝</title>
+
+  <!-- Google Fonts with full Vietnamese diacritic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,600&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+
+  <!-- Modular 16-Bit Pixel Design System -->
+  <link rel="stylesheet" href="./src/styles/variables.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
+  <link rel="stylesheet" href="./src/styles/animations.css">
+  <link rel="stylesheet" href="./src/styles/responsive.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Midground White Pixel Snow Castle -->
+    <canvas id="castle-backdrop" class="layer-castle pixel-art" aria-hidden="true"></canvas>
+
+    <!-- Global Falling Light-Pink & Milky-White Pixel Snowflakes -->
+    <canvas id="snow-canvas" class="layer-snow pixel-art" aria-hidden="true"></canvas>
+
+    <!-- Random Ambient Wind Whispers Overlay (Frost Gust & Warm Loving Gust) -->
+    <div id="wind-whispers-layer" class="layer-wind" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Top HUD: Brand badge, Hub Tabs (revealed after letter), Audio toggle -->
+    <header id="top-hud" class="top-hud">
+      <div class="hud-brand pixel-badge">
+        <span class="hud-brand-dot" aria-hidden="true"></span>
+        <span>Noel 2026</span>
+      </div>
+
+      <nav id="hub-tabs" class="pixel-tabs is-hidden" aria-label="Điều hướng quà Giáng Sinh">
+        <button type="button" class="pixel-tab is-active" data-tab="letter" aria-pressed="true">
+          <span class="tab-icon" aria-hidden="true">💌</span>
+          <span class="tab-label">Lá thư</span>
+        </button>
+        <button type="button" class="pixel-tab" data-tab="castle" aria-pressed="false">
+          <span class="tab-icon" aria-hidden="true">🏰</span>
+          <span class="tab-label">Lâu đài</span>
+        </button>
+        <button type="button" class="pixel-tab" data-tab="photobooth" aria-pressed="false">
+          <span class="tab-icon" aria-hidden="true">📸</span>
+          <span class="tab-label">Photobooth</span>
+        </button>
+        <button type="button" class="pixel-tab" data-tab="luckydraw" aria-pressed="false">
+          <span class="tab-icon" aria-hidden="true">🎁</span>
+          <span class="tab-label">Bốc thăm</span>
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        id="btn-audio-toggle"
+        class="pixel-btn pixel-btn--icon pixel-btn--cream"
+        aria-label="Bật hoặc tắt nhạc nền"
+        title="Bật/tắt nhạc 8-bit"
+      >
+        <canvas id="audio-icon-canvas" class="pixel-art" width="24" height="24"></canvas>
+      </button>
+    </header>
+
+    <!-- Dynamic Stage Container (Intro, Blizzard, Blow, Melt, Letter, Castle, Photobooth, Lucky Draw) -->
+    <main id="stage-root" class="stage-root" tabindex="-1"></main>
+
+    <!-- Interactive Golden Archway Portal on the White Pixel Snow Castle -->
+    <div id="castle-portal-root" class="castle-portal-root"></div>
+
+    <!-- Floating Interactive Pixel Shiba Inu Mascot ("Cún") -->
+    <aside id="mascot-root" class="mascot-root" aria-label="Cún chatbot Giáng Sinh"></aside>
+
+    <!-- Warm-White Camera Flash Overlay (250ms) -->
+    <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+
+    <!-- iOS-Safe Save PNG Modal & Dialogs -->
+    <div id="modal-root" class="modal-root"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
